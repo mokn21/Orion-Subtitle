@@ -55,14 +55,17 @@ class TvTcpServer(
     }
 
     /**
-     * User-requested screen clear must also end the active iPad socket.
-     * Otherwise the iPad heartbeat keeps extending every overlay's TTL and
-     * the captions immediately reappear after clearAll().
+     * Clear visible subtitles without touching the active iPad TCP connection.
+     * Heartbeats only renew existing overlays; they do not recreate cleared ones.
+     * clearAll() also invalidates any queued show/keep work from before the clear.
      */
-    fun clearActiveConnection() {
-        runCatching { activeSocket?.close() }
+    fun clearSubtitles() {
         overlay.clearAll()
-        onStatus("تم تنظيف الشاشة — بانتظار اتصال الآيباد")
+        onStatus(if (activeSocket?.isConnected == true && activeSocket?.isClosed == false) {
+            "تم تنظيف الشاشة — متصل بالآيباد"
+        } else {
+            "تم تنظيف الشاشة — بانتظار اتصال الآيباد"
+        })
     }
 
     fun stop() {
