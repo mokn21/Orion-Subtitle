@@ -277,7 +277,7 @@ struct MenuSelectionDetector {
     private func itemIdentifier(_ observation: OCRTextObservation) -> String {
         let normalized = observation.text.trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased().split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        return "\(normalized)|\(Int((Double(observation.boundingBox.midY) * 30).rounded()))"
+        return "\(normalized)|\(Int((Double(observation.boundingBox.midY) * 10).rounded()))"
     }
 
     private func score(_ index: Int, _ medianHeight: Double, _ medianBrightness: Double, _ observations: [OCRTextObservation]) -> Double {
