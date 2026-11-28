@@ -186,7 +186,7 @@ struct MenuSelectionDetector {
         }
         var seenGroups = Set<Int>()
         for indices in alignedGroups(in: observations) {
-            guard indices.count >= 2, indices.count <= 10 else { continue }
+            guard indices.count >= 2 else { continue }
             let groupID = groupIdentifier(for: indices, in: observations)
             seenGroups.insert(groupID)
             let heights = indices.map { Double(observations[$0].boundingBox.height) }.sorted()
