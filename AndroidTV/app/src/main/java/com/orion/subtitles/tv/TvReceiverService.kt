@@ -38,12 +38,12 @@ class TvReceiverService : Service() {
                 overlay?.show("orion-tv-test", "اختبار Orion TV", 0.25, 0.40, 0.50, 0.16, ttlMs = 5000L)
             }
             ACTION_CLEAR -> {
-                // If the receiver is already running, clear its overlays.
-                // Do not start the network receiver just because the user tapped Clear.
-                val currentOverlay = overlay
-                if (currentOverlay != null) {
-                    currentOverlay.clearAll()
-                } else {
+                // Clear is a hard stop for the current subtitle stream, not just
+                // a visual removal: otherwise the connected iPad heartbeat keeps
+                // renewing each overlay and the words immediately appear again.
+                server?.clearActiveConnection()
+                overlay?.clearAll()
+                if (overlay == null) {
                     stopSelf()
                     return START_NOT_STICKY
                 }
