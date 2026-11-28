@@ -54,6 +54,17 @@ class TvTcpServer(
         }, "Orion-TV-TCP").apply { isDaemon = true; start() }
     }
 
+    /**
+     * User-requested screen clear must also end the active iPad socket.
+     * Otherwise the iPad heartbeat keeps extending every overlay's TTL and
+     * the captions immediately reappear after clearAll().
+     */
+    fun clearActiveConnection() {
+        runCatching { activeSocket?.close() }
+        overlay.clearAll()
+        onStatus("تم تنظيف الشاشة — بانتظار اتصال الآيباد")
+    }
+
     fun stop() {
         running.set(false)
         runCatching { activeSocket?.close() }
