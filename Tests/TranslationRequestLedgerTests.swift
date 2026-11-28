@@ -369,6 +369,31 @@ final class TranslationRequestLedgerTests: XCTestCase {
         XCTAssertFalse(secondFrame[2].isSelectedMenuItem)
     }
 
+    func testMenuSelectionDetectsSelectedOptionInLongList() {
+        var detector = MenuSelectionDetector()
+        let rows = (0..<12).map { index in
+            let selected = index == 7
+            return OCRTextObservation(
+                text: "Option \\(index + 1)",
+                boundingBox: CGRect(
+                    x: 0.38,
+                    y: 0.86 - Double(index) * 0.068,
+                    width: 0.24,
+                    height: selected ? 0.06 : 0.04
+                ),
+                confidence: 0.95,
+                visualBrightness: selected ? 0.93 : 0.64
+            )
+        }
+
+        _ = detector.annotate(rows)
+        let secondFrame = detector.annotate(rows)
+        XCTAssertEqual(secondFrame.filter(\\.isSelectedMenuItem).count, 1)
+        XCTAssertTrue(secondFrame[7].isSelectedMenuItem)
+        XCTAssertFalse(secondFrame[0].isSelectedMenuItem)
+        XCTAssertFalse(secondFrame[11].isSelectedMenuItem)
+    }
+
     func testMenuSelectionUsesHysteresisWhenHighlightDisappears() {
         var detector = MenuSelectionDetector()
         let selectedRows = [
