@@ -38,14 +38,12 @@ class TvReceiverService : Service() {
                 overlay?.show("orion-tv-test", "اختبار Orion TV", 0.25, 0.40, 0.50, 0.16, ttlMs = 5000L)
             }
             ACTION_CLEAR -> {
-                // Clear is a hard stop for the current subtitle stream, not just
-                // a visual removal: otherwise the connected iPad heartbeat keeps
-                // renewing each overlay and the words immediately appear again.
-                server?.clearActiveConnection()
-                overlay?.clearAll()
-                if (overlay == null) {
-                    stopSelf()
-                    return START_NOT_STICKY
+                // Remove current overlays only. Keep the receiver service and
+                // active iPad socket alive so subsequent subtitles arrive normally.
+                if (server != null) {
+                    server?.clearSubtitles()
+                } else {
+                    overlay?.clearAll()
                 }
             }
             else -> startReceiverIfNeeded()
