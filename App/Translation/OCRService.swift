@@ -52,9 +52,10 @@ final class OCRService {
 
         // Vision coordinates are normalized to the cropped image. Restore
         // full-frame coordinates so the overlay remains aligned with the game.
-        // Menu emphasis sampling is deliberately bounded. Dense screens already
-        // stress OCR/translation; skip this optional visual pass above 24 boxes.
-        let shouldSampleMenuBrightness = (request.results?.count ?? 0) <= 24
+        // Menu emphasis sampling is bounded for performance, but must support
+        // long option lists rather than silently disabling selection detection
+        // as soon as OCR finds more than a couple of rows.
+        let shouldSampleMenuBrightness = (request.results?.count ?? 0) <= 64
         let observations = (request.results ?? []).compactMap { observation -> OCRTextObservation? in
             guard let candidate = observation.topCandidates(1).first,
                   candidate.confidence >= minimumConfidence else { return nil }
