@@ -374,7 +374,7 @@ final class TranslationRequestLedgerTests: XCTestCase {
         let rows = (0..<12).map { index in
             let selected = index == 7
             return OCRTextObservation(
-                text: "Option \\(index + 1)",
+                text: "Option \(index + 1)",
                 boundingBox: CGRect(
                     x: 0.38,
                     y: 0.86 - Double(index) * 0.068,
@@ -388,7 +388,7 @@ final class TranslationRequestLedgerTests: XCTestCase {
 
         _ = detector.annotate(rows)
         let secondFrame = detector.annotate(rows)
-        XCTAssertEqual(secondFrame.filter(\\.isSelectedMenuItem).count, 1)
+        XCTAssertEqual(secondFrame.filter(\.isSelectedMenuItem).count, 1)
         XCTAssertTrue(secondFrame[7].isSelectedMenuItem)
         XCTAssertFalse(secondFrame[0].isSelectedMenuItem)
         XCTAssertFalse(secondFrame[11].isSelectedMenuItem)
