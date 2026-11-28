@@ -144,16 +144,17 @@ final class TVLinkPublisher {
         }
         for (id, entry) in current {
             let box = entry.tvBoundingBox
-            // Ignore sub-pixel OCR jitter and avoid repeating identical WindowManager
-            // updates. The heartbeat below keeps existing overlays alive separately.
+            // Ignore small OCR box jitter (roughly five pixels on a 1080p frame) so
+            // the TV does not receive needless WindowManager layout updates every OCR frame.
+            // The heartbeat below keeps existing overlays alive separately.
             let fingerprint = [
                 entry.translatedText,
                 entry.backgroundColorHex,
                 entry.isSelectedMenuItem ? "selected" : "normal",
-                String(Int((Double(box.minX) * 1000).rounded())),
-                String(Int((Double(box.minY) * 1000).rounded())),
-                String(Int((Double(box.width) * 1000).rounded())),
-                String(Int((Double(box.height) * 1000).rounded()))
+                String(Int((Double(box.minX) * 200).rounded())),
+                String(Int((Double(box.minY) * 200).rounded())),
+                String(Int((Double(box.width) * 200).rounded())),
+                String(Int((Double(box.height) * 200).rounded()))
             ].joined(separator: "|")
             guard publishedFingerprints[id] != fingerprint else { continue }
             send([
